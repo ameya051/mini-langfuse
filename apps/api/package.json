@@ -1,0 +1,29 @@
+{
+  "name": "@mini-langfuse/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/index.ts",
+    "start": "bun src/index.ts",
+    "lint": "eslint src test",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "bun test",
+    "create-project": "bun src/scripts/create-project.ts"
+  },
+  "dependencies": {
+    "@mini-langfuse/shared": "workspace:*",
+    "cors": "^2.8.6",
+    "drizzle-orm": "^0.45.4",
+    "express": "^5.3.0",
+    "helmet": "^9.0.0",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@mini-langfuse/sdk": "workspace:*",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6"
+  }
+}
