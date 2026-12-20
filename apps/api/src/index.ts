@@ -6,7 +6,18 @@ import { loadEnv } from "./env";
 const env = loadEnv();
 const logger = pino({ level: env.LOG_LEVEL });
 const { db, close } = createDb(env.DATABASE_URL);
-const app = createApp({ db, logger, corsOrigin: env.CORS_ORIGIN });
+const app = createApp({
+  db,
+  logger,
+  corsOrigin: env.CORS_ORIGIN,
+  trustProxy: env.TRUST_PROXY,
+  admin: {
+    adminEmail: env.ADMIN_EMAIL,
+    adminPassword: env.ADMIN_PASSWORD,
+    sessionSecret: env.SESSION_SECRET,
+    sessionTtlMs: env.SESSION_TTL_HOURS * 60 * 60 * 1000,
+  },
+});
 
 const server = app.listen(env.PORT, () => {
   logger.info(`mini-langfuse API listening on http://localhost:${env.PORT}`);

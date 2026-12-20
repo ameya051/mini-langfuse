@@ -6,14 +6,23 @@ import type { IngestionEvent, IngestionResponse } from "@mini-langfuse/shared";
 import { createDb, projects } from "@mini-langfuse/shared/db";
 import { createApp } from "../src/app";
 import { generateKeyPair, hashSecret } from "../src/lib/keys";
+import { issueSession, type AdminConfig } from "../src/lib/session";
 
 export type Keys = { projectId: string; publicKey: string; secretKey: string };
+
+export const testAdmin: AdminConfig = {
+  adminEmail: "admin@example.com",
+  adminPassword: "correct horse battery",
+  sessionSecret: "test-session-secret-that-is-long-enough-123",
+  sessionTtlMs: 60 * 60 * 1000,
+};
 
 /** Starts the real app on a random port against the test database. */
 export async function startTestApp() {
   const url = process.env.TEST_DATABASE_URL!;
   const { db, close } = createDb(url, { max: 5 });
-  const app = createApp({ db, logger: pino({ level: "silent" }) });
+  const app = createApp({ db, admin: testAdmin, logger: pino({ level: "silent" }) });
+  const adminToken = issueSession(testAdmin).token;
   const server: Server = await new Promise((resolve) => {
     const s = app.listen(0, () => resolve(s));
   });
@@ -46,6 +55,33 @@ export async function startTestApp() {
       });
       const json = (await res.json()) as IngestionResponse & { error?: string };
       return { status: res.status, body: json };
+    },
+    /** Dashboard API call with a valid admin session (unless `token: null`). */
+    async api<T = unknown>(
+      path: string,
+      init: {
+        projectId?: string;
+        token?: string | null;
+        method?: string;
+        query?: Record<string, string | number | boolean | undefined>;
+        body?: unknown;
+      } = {},
+    ) {
+      const url = new URL(path, baseUrl);
+      for (const [k, v] of Object.entries(init.query ?? {})) {
+        if (v !== undefined) url.searchParams.set(k, String(v));
+      }
+      const token = init.token === undefined ? adminToken : init.token;
+      const res = await fetch(url, {
+        method: init.method ?? (init.body === undefined ? "GET" : "POST"),
+        headers: {
+          ...(token ? { authorization: `Bearer ${token}` } : {}),
+          ...(init.projectId ? { "x-project-id": init.projectId } : {}),
+          ...(init.body === undefined ? {} : { "content-type": "application/json" }),
+        },
+        body: init.body === undefined ? undefined : JSON.stringify(init.body),
+      });
+      return { status: res.status, body: (await res.json()) as T };
     },
     async stop() {
       await new Promise((resolve) => server.close(resolve));

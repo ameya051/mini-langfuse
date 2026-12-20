@@ -15,3 +15,9 @@ export class UnauthorizedError extends HttpError {
     super(401, message, "unauthorized");
   }
 }
+
+export class NotFoundError extends HttpError {
+  constructor(message = "Not found") {
+    super(404, message, "not_found");
+  }
+}
