@@ -1,0 +1,14 @@
+{
+  "name": "@mini-langfuse/example-ts-ai-sdk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "bun index.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@mini-langfuse/sdk": "workspace:*"
+  }
+}

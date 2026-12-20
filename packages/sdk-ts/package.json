@@ -1,0 +1,32 @@
+{
+  "name": "@mini-langfuse/sdk",
+  "version": "0.1.0",
+  "description": "TypeScript SDK for mini-langfuse, an LLM observability platform",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "lint": "eslint src test",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@mini-langfuse/shared": "workspace:*",
+    "tsup": "^9.0.0"
+  }
+}
