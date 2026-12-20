@@ -252,11 +252,14 @@ function fakeTrace(timestamp: number, sessionId: string, userId: string) {
 // ---------------------------------------------------------------------------
 
 const now = Date.now();
-const span_ms = days * 24 * 60 * 60 * 1000;
+const rangeMs = days * 24 * 60 * 60 * 1000;
 const BATCH = 500;
-let sessionId = crypto.randomUUID();
-let sessionUser = pick(users);
 let written = 0;
+// Sessions are conversations: 1 to 6 turns, each a few seconds to minutes after the last.
+let sessionTurnsLeft = 0;
+let sessionId = "";
+let sessionUser = "";
+let cursorTime = 0;
 
 while (written < traceCount) {
   const n = Math.min(BATCH, traceCount - written);
@@ -264,14 +267,17 @@ while (written < traceCount) {
   const batchObs: NewObservation[] = [];
   const batchScores: NewScore[] = [];
   for (let i = 0; i < n; i++) {
-    // Sessions of 1 to ~5 turns.
-    if (rand() < 0.35) {
+    if (sessionTurnsLeft === 0) {
       sessionId = crypto.randomUUID();
       sessionUser = pick(users);
+      sessionTurnsLeft = between(1, 6);
+      // Skew towards recent days so the charts trend upwards.
+      cursorTime = now - Math.pow(rand(), 1.4) * rangeMs;
+    } else {
+      cursorTime = Math.min(now, cursorTime + between(15, 240) * 1000);
     }
-    // Skew towards recent days so the charts trend upwards.
-    const age = Math.pow(rand(), 1.4) * span_ms;
-    const t = fakeTrace(now - age, sessionId, sessionUser);
+    sessionTurnsLeft -= 1;
+    const t = fakeTrace(cursorTime, sessionId, sessionUser);
     batchTraces.push(t.trace);
     batchObs.push(...t.obs);
     batchScores.push(...t.scores);
@@ -282,7 +288,7 @@ while (written < traceCount) {
     if (batchScores.length > 0) await tx.insert(scores).values(batchScores);
   });
   written += n;
-  process.stdout.write(`\r${written}/${traceCount} traces`);
+  if (process.stdout.isTTY) process.stdout.write(`\r${written}/${traceCount} traces`);
 }
 
 await close();

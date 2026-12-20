@@ -1,6 +1,8 @@
 import { z } from "zod";
 import type { ObservationLevel, ObservationType, ScoreSource } from "./events";
 
+export type { ObservationLevel, ObservationType, ScoreSource };
+
 /**
  * Contract for the dashboard's read API: query schemas (parsed by the API) and response
  * types (used by the API and the dashboard's fetch client). The dashboard never talks to

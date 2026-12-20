@@ -33,5 +33,19 @@ services:
       db:
         condition: service_healthy
 
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    environment:
+      # Server-side calls from the dashboard to the API, over the Compose network.
+      API_URL: http://api:3000
+      # Shown in setup snippets: where your apps send traces from the host.
+      PUBLIC_API_URL: http://localhost:3000
+    ports:
+      - "3001:3001"
+    depends_on:
+      - api
+
 volumes:
   pgdata:

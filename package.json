@@ -18,7 +18,8 @@
     "format:check": "prettier --check .",
     "db:generate": "bun run --cwd packages/shared db:generate",
     "db:migrate": "bun run --cwd packages/shared db:migrate",
-    "create-project": "bun run --cwd apps/api create-project"
+    "create-project": "bun run --cwd apps/api create-project",
+    "seed-demo": "bun run --cwd apps/api seed-demo"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
