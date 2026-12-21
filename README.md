@@ -44,6 +44,23 @@ docker compose exec api bun apps/api/src/scripts/seed-demo.ts --traces 2000 --da
 Projects can also be created from the CLI:
 `docker compose exec api bun apps/api/src/scripts/create-project.ts "My project"`.
 
+## Deploy for free
+
+Neon (Postgres) + Render (API) + Vercel (dashboard), all on free plans.
+
+1. **Neon:** create a project and copy the **direct** connection string (not the pooled one;
+   it should end in `?sslmode=require`).
+2. **Render:** New → Blueprint → this repo. It reads [`render.yaml`](render.yaml). Fill in
+   `DATABASE_URL`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` (8+ chars); `SESSION_SECRET` is generated.
+   Migrations run on every start. Note the URL, e.g. `https://mini-langfuse-api.onrender.com`.
+3. **Vercel:** import this repo, set **Root Directory** to `apps/web`, and add `API_URL` and
+   `PUBLIC_API_URL`, both set to the Render URL.
+4. Sign in to the Vercel URL, create a project, and use the Render URL as the SDK's `baseUrl`.
+
+Render's free plan sleeps after 15 minutes idle and takes about a minute to wake, so the first
+dashboard load or SDK flush after a quiet spell is slow. The SDK retries, but a flush that
+lands during a cold start can still drop its batch.
+
 ## Using the SDK
 
 ```ts
