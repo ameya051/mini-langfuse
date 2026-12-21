@@ -1,0 +1,23 @@
+# Render Blueprint for the API (free plan). Dashboard → New → Blueprint → pick this repo.
+# The free plan sleeps after 15 minutes idle; the first request after that takes ~1 minute.
+services:
+  - type: web
+    name: mini-langfuse-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      # Neon's direct (non-pooled) connection string, ending in ?sslmode=require.
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      # Render sits behind a proxy; needed for per-IP login throttling.
+      - key: TRUST_PROXY
+        value: "true"
