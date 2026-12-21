@@ -3,3 +3,5 @@ dist
 .turbo
 bun.lock
 packages/shared/drizzle/meta
+.next
+next-env.d.ts

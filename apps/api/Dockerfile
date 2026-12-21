@@ -3,6 +3,7 @@ FROM oven/bun:1.4 AS deps
 WORKDIR /app
 COPY package.json bun.lock ./
 COPY apps/api/package.json apps/api/
+COPY apps/web/package.json apps/web/
 COPY packages/shared/package.json packages/shared/
 COPY packages/sdk-ts/package.json packages/sdk-ts/
 COPY examples/ts-ai-sdk/package.json examples/ts-ai-sdk/

@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./api": "./src/api.ts",
     "./db": "./src/db/index.ts",
     "./limits": "./src/limits.ts",
     "./events": "./src/events.ts"

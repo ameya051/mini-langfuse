@@ -6,13 +6,26 @@ import { verifySecret } from "../lib/keys";
 
 type CachedProject = { id: string; secretKeyHash: string; expires: number };
 
+/** Project rows by public key. Shared so that key rotation can evict the old key at once. */
+export class ProjectKeyCache {
+  readonly entries = new Map<string, CachedProject>();
+
+  evictProject(projectId: string) {
+    for (const [key, entry] of this.entries) if (entry.id === projectId) this.entries.delete(key);
+  }
+}
+
 /**
  * HTTP Basic auth for SDK endpoints: username = public key, password = secret key.
  * Sets `res.locals.projectId`. Project rows are cached briefly; the secret is still
  * checked on every request.
  */
-export function publicAuth(db: Db, ttlMs = 60_000): RequestHandler {
-  const cache = new Map<string, CachedProject>();
+export function publicAuth(
+  db: Db,
+  keyCache = new ProjectKeyCache(),
+  ttlMs = 60_000,
+): RequestHandler {
+  const cache = keyCache.entries;
 
   return async (req, res, next) => {
     const header = req.headers.authorization;

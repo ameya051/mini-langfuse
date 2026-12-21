@@ -23,6 +23,8 @@ jobs:
           --health-timeout 3s
           --health-retries 30
     env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      TURBO_TELEMETRY_DISABLED: "1"
       TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/mini_langfuse_test
     steps:
       - uses: actions/checkout@v4

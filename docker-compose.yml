@@ -23,11 +23,29 @@ services:
       DATABASE_URL: postgres://postgres:postgres@db:5432/mini_langfuse
       PORT: "3000"
       LOG_LEVEL: info
+      # Dashboard login. Override these in a .env file next to this compose file.
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@example.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-change-me-please}
+      SESSION_SECRET: ${SESSION_SECRET:-local-dev-session-secret-change-me-0123456789}
     ports:
       - "3000:3000"
     depends_on:
       db:
         condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    environment:
+      # Server-side calls from the dashboard to the API, over the Compose network.
+      API_URL: http://api:3000
+      # Shown in setup snippets: where your apps send traces from the host.
+      PUBLIC_API_URL: http://localhost:3000
+    ports:
+      - "3001:3001"
+    depends_on:
+      - api
 
 volumes:
   pgdata:

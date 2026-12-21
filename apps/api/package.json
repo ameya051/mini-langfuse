@@ -4,12 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bun --watch src/index.ts",
+    "dev": "bun --env-file=../../.env --watch src/index.ts",
     "start": "bun src/index.ts",
     "lint": "eslint src test",
     "typecheck": "tsc -p tsconfig.json",
     "test": "bun test",
-    "create-project": "bun src/scripts/create-project.ts"
+    "create-project": "bun src/scripts/create-project.ts",
+    "seed-demo": "bun src/scripts/seed-demo.ts"
   },
   "dependencies": {
     "@mini-langfuse/shared": "workspace:*",
